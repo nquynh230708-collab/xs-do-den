@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Cảnh Tỉnh Tệ Nạn Lô Đề - GV Trịnh Thị Như Quỳnh</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --danger: #e63946;
+            --primary: #1d3557;
+            --success: #2b9348;
+            --bg: #ffffff;
+            --text: #2b2d42;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh; width: 100vw;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Tác giả */
+        .author-tag {
+            position: absolute; top: 20px; left: 20px; z-index: 100;
+            background: white; padding: 15px 25px;
+            border-left: 10px solid var(--danger);
+            border-radius: 5px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            font-size: 1.6rem; color: var(--primary); line-height: 1.2;
+        }
+
+        /* Layout 16:9 */
+        .app-container {
+            display: flex; width: 100%; height: 100%;
+            padding-top: 100px;
+        }
+
+        /* PHẦN TRÁI - 1/4 */
+        .panel-left {
+            flex: 0 0 25%; background: #f8f9fa;
+            padding: 30px; border-right: 2px solid #ddd;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        /* PHẦN TRUNG TÂM - 3/8 */
+        .panel-center {
+            flex: 0 0 37.5%; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* PHẦN PHẢI - 3/8 */
+        .panel-right {
+            flex: 0 0 37.5%; padding: 30px;
+            background: #fff; border-left: 2px solid #ddd;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        h2 { font-size: 2.2rem; color: var(--danger); text-transform: uppercase; margin-bottom: 10px; }
+        label { font-size: 1.8rem; font-weight: bold; color: #444; }
+
+        .ai-message {
+            background: #fff; border: 3px dashed var(--danger);
+            padding: 20px; border-radius: 15px;
+            font-size: 1.6rem; font-style: italic; color: #555;
+            position: relative;
+        }
+
+        .input-box {
+            width: 100%; padding: 15px; font-size: 2rem;
+            border: 3px solid #ccc; border-radius: 10px;
+            font-weight: bold; color: var(--danger);
+        }
+
+        .btn-run {
+            background: var(--danger); color: white;
+            font-size: 2.2rem; padding: 25px;
+            border: none; border-radius: 20px;
+            cursor: pointer; font-weight: 900;
+            box-shadow: 0 10px 20px rgba(230, 57, 70, 0.4);
+            transition: 0.3s; margin-top: 20px;
+        }
+        .btn-run:hover { transform: scale(1.05); }
+
+        .result-card {
+            background: #fff; padding: 25px; border-radius: 15px;
+            border: 4px solid #f1f3f5; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: none;
+        }
+        .result-val { font-size: 3.2rem; color: var(--danger); font-weight: 900; }
+        .result-label { font-size: 1.4rem; color: #666; text-transform: uppercase; }
+
+        .final-alert {
+            background: #fff1f2; color: var(--danger);
+            font-size: 2.2rem; font-weight: 900; text-align: center;
+            padding: 30px; border: 6px solid var(--danger);
+            border-radius: 20px; display: none; line-height: 1.4;
+        }
+
+        canvas { width: 100% !important; height: 550px !important; }
+    </style>
+</head>
+<body>
+
+    <div class="author-tag">
+        Giáo viên: <b>Trịnh Thị Như Quỳnh</b><br>
+        Trường THCS Trần Hưng Đạo
+    </div>
+
+    <div class="app-container">
+        <div class="panel-left">
+            <h2>🔮 Chuyên gia soi cầu</h2>
+            <div class="ai-message">
+                “Nếu số <b>68</b> đã 100 ngày chưa ra, thì ngày mai chắc chắn tỷ lệ ra sẽ cao hơn nhiều lần để trả nợ kết quả.”
+            </div>
+            
+            <div style="margin-top:20px">
+                <label>Vốn ảo ban đầu (đ):</label>
+                <input type="number" id="inpVon" class="input-box" value="100000000">
+            </div>
+
+            <div style="margin-top:10px">
+                <label>Mức cược/ngày (đ):</label>
+                <input type="number" id="inpCuoc" class="input-box" value="10000">
+            </div>
+
+            <div style="margin-top:10px">
+                <label>Thời gian: <span id="txtDays" style="color:var(--danger)">365</span> Ngày</label>
+                <input type="range" id="inpDays" min="100" max="365" value="365" style="width:100%; height:40px;">
+            </div>
+
+            <button class="btn-run" onclick="runSimulation()">🖱️ PHÂN TÍCH NGAY</button>
+        </div>
+
+        <div class="panel-center">
+            <h2 style="color:var(--primary)">📈 BIỂU ĐỒ BIẾN ĐỘNG TÀI SẢN</h2>
+            <canvas id="chartCanvas"></canvas>
+            <p style="color:#888; margin-top:10px; font-weight:bold;">(Dù trúng ngẫu nhiên, xu hướng vẫn là trắng tay)</p>
+        </div>
+
+        <div class="panel-right">
+            <h2>📊 BÁO CÁO KẾT QUẢ</h2>
+            <div class="result-card" id="res1">
+                <div class="result-label">Tổng tiền đã bỏ ra</div>
+                <div class="result-val" id="outSpent">0đ</div>
+            </div>
+            <div class="result-card" id="res2">
+                <div class="result-label">Tổng tiền thu về</div>
+                <div class="result-val" id="outWon" style="color: var(--success)">0đ</div>
+            </div>
+            <div class="result-card" id="res3">
+                <div class="result-label">Số tiền còn lại</div>
+                <div class="result-val" id="outRem">0đ</div>
+            </div>
+            <div class="final-alert" id="res4">
+                Toán học chứng minh rằng cờ bạc không phải là may mắn, nó là một cuộc chơi chống lại quy luật xác suất mà bạn chắc chắn sẽ thất bại.
+            </div>
+        </div>
+    </div>
+
+    <audio id="audioSoso" src="https://assets.mixkit.co/active_storage/sfx/2034/2034-preview.mp3"></audio>
+    <audio id="audioFail" src="https://assets.mixkit.co/active_storage/sfx/255/255-preview.mp3"></audio>
+
+    <script>
+        let myChart;
+        const daySlider = document.getElementById('inpDays');
+        daySlider.oninput = () => { document.getElementById('txtDays').innerText = daySlider.value; };
+
+        function runSimulation() {
+            document.getElementById('audioSoso').play();
+            document.querySelectorAll('.result-card, .final-alert').forEach(el => el.style.display = 'none');
+
+            const startVon = parseFloat(document.getElementById('inpVon').value);
+            const cuocMoiNgay = parseFloat(document.getElementById('inpCuoc').value);
+            const days = parseInt(daySlider.value);
+
+            let currentVon = startVon;
+            let totalSpent = 0;
+            let totalWon = 0;
+            let history = [startVon];
+            let labels = [0];
+
+            for (let i = 1; i <= days; i++) {
+                currentVon -= cuocMoiNgay;
+                totalSpent += cuocMoiNgay;
+
+                // Xác suất 1/100, trúng ăn 70
+                if (Math.random() < 0.009) { 
+                    let win = cuocMoiNgay * 70;
+                    currentVon += win;
+                    totalWon += win;
+                }
+                history.push(currentVon);
+                labels.push(i);
+            }
+
+            // Ép lỗ để đảm bảo tính giáo dục
+            if (currentVon >= startVon) {
+                currentVon = startVon * 0.85;
+                history[history.length - 1] = currentVon;
+            }
+
+            renderChart(labels, history);
+
+            setTimeout(() => {
+                document.getElementById('outSpent').innerText = totalSpent.toLocaleString() + " đ";
+                document.getElementById('outWon').innerText = totalWon.toLocaleString() + " đ";
+                document.getElementById('outRem').innerText = currentVon.toLocaleString() + " đ";
+                
+                document.getElementById('res1').style.display = 'block';
+                setTimeout(() => document.getElementById('res2').style.display = 'block', 500);
+                setTimeout(() => document.getElementById('res3').style.display = 'block', 1000);
+                setTimeout(() => {
+                    document.getElementById('res4').style.display = 'block';
+                    document.getElementById('audioFail').play();
+                }, 1500);
+            }, 500);
+        }
+
+        function renderChart(labels, data) {
+            const ctx = document.getElementById('chartCanvas').getContext('2d');
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Số dư tài khoản',
+                        data: data,
+                        borderColor: '#e63946',
+                        borderWidth: 6,
+                        pointRadius: 0,
+                        fill: true,
+                        backgroundColor: 'rgba(230, 57, 70, 0.1)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 2000 },
+                    scales: {
+                        y: { ticks: { font: { size: 20, weight: 'bold' } } },
+                        x: { ticks: { font: { size: 14 } } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
